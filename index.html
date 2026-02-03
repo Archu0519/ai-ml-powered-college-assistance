@@ -69,12 +69,12 @@
             border-radius: 10px;
         }
 
-        /* Typing indicator color */
+        
         .typing-dot {
             background: #2563eb;
         }
 
-        /* Mobile width fix */
+        
         @media (max-width: 768px) {
             .md\:w-\[450px\] {
                 width: 100%;
@@ -84,10 +84,9 @@
 </head>
 <body class="bg-gray-100 h-screen flex items-center justify-center font-sans">
 
-    <!-- Main Chat Container -->
     <div class="w-full h-full md:h-[90vh] md:w-[450px] bg-white md:rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
         
-        <!-- Header -->
+        
         <div class="bg-blue-900 p-4 flex items-center justify-between text-white shadow-md z-10">
             <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-blue-900 font-bold text-lg">
@@ -105,9 +104,9 @@
             </button>
         </div>
 
-        <!-- Chat Area -->
+        
         <div id="chat-box" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 scrollbar-hide">
-            <!-- Initial Greeting -->
+          
             <div class="flex items-start space-x-2 message-animate">
                 <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-800 text-xs">AI</div>
                 <div class="bg-white border border-gray-200 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl shadow-sm text-sm text-gray-700 max-w-[80%]">
@@ -123,7 +122,7 @@
             </div>
         </div>
 
-        <!-- Quick Options (Chips) -->
+       
         <div class="px-4 py-2 bg-gray-50 border-t border-gray-100 flex space-x-2 overflow-x-auto scrollbar-hide">
             <button onclick="sendQuickReply('Courses')" class="whitespace-nowrap px-4 py-1.5 bg-white border border-blue-200 text-blue-600 text-xs rounded-full hover:bg-blue-50 transition shadow-sm">
                 📚 Courses
@@ -139,7 +138,7 @@
             </button>
         </div>
 
-        <!-- Input Area -->
+      
         <div class="p-4 bg-white border-t border-gray-200">
             <form id="chat-form" class="flex items-center space-x-2" onsubmit="handleFormSubmit(event)">
                 <input 
@@ -159,10 +158,8 @@
         </div>
     </div>
 
-    <!-- Backend Logic / Script -->
     <script>
-        // --- 1. KNOWLEDGE BASE (Database) ---
-        // This acts as the Backend Database. In a full system, this would be MongoDB or SQL.
+        
         const knowledgeBase = {
             "courses": {
                 keywords: ["course", "branch", "program", "department", "cse", "ise", "ece", "civil", "mechanical"],
@@ -202,28 +199,26 @@
             }
         };
 
-        // --- 2. NLP ENGINE (Logic) ---
-        // Simple logic to find the best matching intent
+       
         function getBotResponse(input) {
             const lowerInput = input.toLowerCase();
             
-            // Default response
+           
             let bestResponse = "I'm sorry, I didn't understand that. Could you please ask about Courses, Fees, Admissions, or Placements?";
 
-            // Check against knowledge base
+          
             for (const key in knowledgeBase) {
                 const topic = knowledgeBase[key];
-                // Check if any keyword exists in the input string
+               
                 const match = topic.keywords.some(keyword => lowerInput.includes(keyword));
                 if (match) {
                     bestResponse = topic.response;
-                    break; // Stop at first match (Priority)
+                    break;
                 }
             }
             return bestResponse;
         }
 
-        // --- 3. UI INTERACTION FUNCTIONS ---
 
         const chatBox = document.getElementById('chat-box');
         const userInput = document.getElementById('user-input');
@@ -242,18 +237,17 @@
         }
 
         function sendMessage(text) {
-            // 1. Add User Message
+        
             addMessageToUI(text, 'user');
 
-            // 2. Show Typing Indicator
+         
             showTypingIndicator();
 
-            // 3. Process Logic & Remove Typing Indicator after delay (simulating network)
             setTimeout(() => {
                 removeTypingIndicator();
                 const botResponse = getBotResponse(text);
                 addMessageToUI(botResponse, 'bot');
-            }, 600 + Math.random() * 500); // Random delay between 600ms and 1.1s
+            }, 600 + Math.random() * 500); 
         }
 
         function addMessageToUI(text, sender) {
@@ -309,7 +303,6 @@
 
         function resetChat() {
             chatBox.innerHTML = '';
-            // Re-add greeting
             setTimeout(() => {
                 addMessageToUI("Hello! I am the SVCE Bengaluru Virtual Assistant. How can I help you?", 'bot');
             }, 300);
