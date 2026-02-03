@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVCE Bengaluru - Virtual Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+     <style>
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message-animate {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        * {
+            transition: all 0.25s ease;
+        }
+        .md\:rounded-2xl {
+            backdrop-filter: blur(8px);
+        }
+        .bg-blue-900 {
+            background: linear-gradient(135deg, #0f2a44, #123c6d);
+        }
+        .bg-blue-900.text-white {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
+        }
+        .bg-white.border-gray-200 {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .bg-blue-100 {
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+        }
+        input:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+        }
+        button[type="submit"]:hover {
+            box-shadow: 0 6px 18px rgba(30, 58, 138, 0.45);
+        }
+
+        button.whitespace-nowrap:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+        #chat-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        #chat-box::-webkit-scrollbar-thumb {
+            background: rgba(37, 99, 235, 0.4);
+            border-radius: 10px;
+        }
+
+        /* Typing indicator color */
+        .typing-dot {
+            background: #2563eb;
+        }
+
+        /* Mobile width fix */
+        @media (max-width: 768px) {
+            .md\:w-\[450px\] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen flex items-center justify-center font-sans">
+
+    <!-- Main Chat Container -->
+    <div class="w-full h-full md:h-[90vh] md:w-[450px] bg-white md:rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+        
+        <!-- Header -->
+        <div class="bg-blue-900 p-4 flex items-center justify-between text-white shadow-md z-10">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-blue-900 font-bold text-lg">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">SVCE Assist</h1>
+                    <p class="text-xs text-blue-200 flex items-center">
+                        <span class="w-2 h-2 bg-green-400 rounded-full mr-1"></span> Online
+                    </p>
+                </div>
+            </div>
+            <button onclick="resetChat()" class="text-blue-200 hover:text-white transition">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+        </div>
+
+        <!-- Chat Area -->
+        <div id="chat-box" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 scrollbar-hide">
+            <!-- Initial Greeting -->
+            <div class="flex items-start space-x-2 message-animate">
+                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-800 text-xs">AI</div>
+                <div class="bg-white border border-gray-200 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl shadow-sm text-sm text-gray-700 max-w-[80%]">
+                    Hello! I am the SVCE Bengaluru Virtual Assistant. <br><br>
+                    I can help you with:
+                    <ul class="list-disc ml-4 mt-2">
+                        <li>Admissions & Eligibility</li>
+                        <li>Courses Offered</li>
+                        <li>Fee Structures</li>
+                        <li>Placements & Hostels</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Options (Chips) -->
+        <div class="px-4 py-2 bg-gray-50 border-t border-gray-100 flex space-x-2 overflow-x-auto scrollbar-hide">
+            <button onclick="sendQuickReply('Courses')" class="whitespace-nowrap px-4 py-1.5 bg-white border border-blue-200 text-blue-600 text-xs rounded-full hover:bg-blue-50 transition shadow-sm">
+                📚 Courses
+            </button>
+            <button onclick="sendQuickReply('Fees')" class="whitespace-nowrap px-4 py-1.5 bg-white border border-blue-200 text-blue-600 text-xs rounded-full hover:bg-blue-50 transition shadow-sm">
+                💰 Fees
+            </button>
+            <button onclick="sendQuickReply('Admission')" class="whitespace-nowrap px-4 py-1.5 bg-white border border-blue-200 text-blue-600 text-xs rounded-full hover:bg-blue-50 transition shadow-sm">
+                📝 Admission
+            </button>
+            <button onclick="sendQuickReply('Placements')" class="whitespace-nowrap px-4 py-1.5 bg-white border border-blue-200 text-blue-600 text-xs rounded-full hover:bg-blue-50 transition shadow-sm">
+                💼 Placements
+            </button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 bg-white border-t border-gray-200">
+            <form id="chat-form" class="flex items-center space-x-2" onsubmit="handleFormSubmit(event)">
+                <input 
+                    type="text" 
+                    id="user-input" 
+                    class="flex-1 bg-gray-100 text-gray-800 text-sm rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" 
+                    placeholder="Type your query..."
+                    autocomplete="off"
+                >
+                <button 
+                    type="submit" 
+                    class="bg-blue-900 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-800 transition shadow-md transform active:scale-95"
+                >
+                    <i class="fas fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Backend Logic / Script -->
+    <script>
+        // --- 1. KNOWLEDGE BASE (Database) ---
+        // This acts as the Backend Database. In a full system, this would be MongoDB or SQL.
+        const knowledgeBase = {
+            "courses": {
+                keywords: ["course", "branch", "program", "department", "cse", "ise", "ece", "civil", "mechanical"],
+                response: "SVCE Bengaluru offers the following B.E. programs:<br>1. Computer Science (CSE)<br>2. Information Science (ISE)<br>3. Electronics & Communication (ECE)<br>4. Civil Engineering<br>5. Mechanical Engineering<br>6. Cyber Security<br>7. AI & ML"
+            },
+            "fees": {
+                keywords: ["fee", "cost", "price", "amount", "structure", "tuition", "lakh"],
+                response: "For CET quota, the fees are regulated by the government. <br><br>For Management/ComedK, the total fee is approximately <b>₹9.07 Lakhs for 4 years</b>. <br>Hostel fees are separate and range from ₹90k to ₹1.2L per year."
+            },
+            "admission": {
+                keywords: ["admission", "apply", "eligibility", "join", "process", "cet", "comedk", "quota"],
+                response: "Admissions are open via:<br>1. <b>KCET</b> (Karnataka Students)<br>2. <b>COMEDK</b> (All India)<br>3. <b>Management Quota</b><br><br><b>Eligibility:</b> 45% aggregate in PCM (Physics, Chemistry, Maths) in 12th/PUC."
+            },
+            "placements": {
+                keywords: ["placement", "job", "salary", "package", "recruiters", "company", "companies"],
+                response: "SVCE has an excellent placement record.<br><b>Top Recruiters:</b> Wipro, Infosys, TCS, Cognizant, Accenture, IBM.<br><b>Highest Package:</b> ~15 LPA<br><b>Average Package:</b> ~4.5 LPA."
+            },
+            "hostel": {
+                keywords: ["hostel", "accommodation", "stay", "living", "room"],
+                response: "We provide separate hostels for boys and girls with Wi-Fi, 24/7 security, and hygienic mess facilities. Rooms are available on a sharing basis."
+            },
+            "location": {
+                keywords: ["where", "location", "address", "place", "reach"],
+                response: "We are located at: <br>Vidyanagar, Bengaluru International Airport Road, Bengaluru, Karnataka 562157."
+            },
+            "contact": {
+                keywords: ["contact", "phone", "email", "call", "number"],
+                response: "You can reach the admission office at:<br>📞 +91 9916775988<br>📧 admissions@svce.edu.in"
+            },
+            "greetings": {
+                keywords: ["hi", "hello", "hey", "morning", "afternoon"],
+                response: "Hello! How can I assist you with your college enquiry today?"
+            },
+            "thanks": {
+                keywords: ["thank", "thanks", "ok", "bye", "goodbye"],
+                response: "You're welcome! Feel free to ask if you have more questions. Have a great day!"
+            }
+        };
+
+        // --- 2. NLP ENGINE (Logic) ---
+        // Simple logic to find the best matching intent
+        function getBotResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            // Default response
+            let bestResponse = "I'm sorry, I didn't understand that. Could you please ask about Courses, Fees, Admissions, or Placements?";
+
+            // Check against knowledge base
+            for (const key in knowledgeBase) {
+                const topic = knowledgeBase[key];
+                // Check if any keyword exists in the input string
+                const match = topic.keywords.some(keyword => lowerInput.includes(keyword));
+                if (match) {
+                    bestResponse = topic.response;
+                    break; // Stop at first match (Priority)
+                }
+            }
+            return bestResponse;
+        }
+
+        // --- 3. UI INTERACTION FUNCTIONS ---
+
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (message) {
+                sendMessage(message);
+                userInput.value = '';
+            }
+        }
+
+        function sendQuickReply(text) {
+            sendMessage(text);
+        }
+
+        function sendMessage(text) {
+            // 1. Add User Message
+            addMessageToUI(text, 'user');
+
+            // 2. Show Typing Indicator
+            showTypingIndicator();
+
+            // 3. Process Logic & Remove Typing Indicator after delay (simulating network)
+            setTimeout(() => {
+                removeTypingIndicator();
+                const botResponse = getBotResponse(text);
+                addMessageToUI(botResponse, 'bot');
+            }, 600 + Math.random() * 500); // Random delay between 600ms and 1.1s
+        }
+
+        function addMessageToUI(text, sender) {
+            const isBot = sender === 'bot';
+            
+            const wrapperDiv = document.createElement('div');
+            wrapperDiv.className = `flex w-full message-animate ${isBot ? 'justify-start' : 'justify-end'} mb-4`;
+            
+            const avatarHtml = isBot 
+                ? `<div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-800 text-xs mr-2 flex-shrink-0">AI</div>`
+                : ``;
+
+            const messageClass = isBot
+                ? "bg-white border border-gray-200 text-gray-700 rounded-tr-xl rounded-br-xl rounded-bl-xl"
+                : "bg-blue-900 text-white rounded-tl-xl rounded-bl-xl rounded-br-xl";
+
+            const contentHtml = `
+                <div class="${messageClass} p-3 shadow-sm text-sm max-w-[80%] break-words">
+                    ${text}
+                </div>
+            `;
+
+            wrapperDiv.innerHTML = isBot ? (avatarHtml + contentHtml) : (contentHtml);
+            
+            chatBox.appendChild(wrapperDiv);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.id = "typing-indicator";
+            typingDiv.className = "flex w-full justify-start mb-4 message-animate";
+            typingDiv.innerHTML = `
+                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-800 text-xs mr-2">AI</div>
+                <div class="bg-gray-200 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl flex space-x-1 items-center h-10">
+                    <div class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot"></div>
+                </div>
+            `;
+            chatBox.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function resetChat() {
+            chatBox.innerHTML = '';
+            // Re-add greeting
+            setTimeout(() => {
+                addMessageToUI("Hello! I am the SVCE Bengaluru Virtual Assistant. How can I help you?", 'bot');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
